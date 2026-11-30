@@ -68,4 +68,8 @@ binds {
     F19 hotkey-overlay-title="Monitor: ddcutil setvcp E7 0xFF00" {
         spawn "ddcutil" "setvcp" "E7" "0xFF00";
     }
+    // Outside PBP: toggle input DP-1 (0f) <-> USB-C (19).
+    Shift+F19 hotkey-overlay-title="Monitor: Toggle DP-1 / USB-C" {
+        spawn "sh" "-c" "[ \"$(ddcutil -t getvcp 60 | awk '{print $4}')\" = x0f ] && n=0x19 || n=0x0f; ddcutil setvcp 60 $n";
+    }
 }
