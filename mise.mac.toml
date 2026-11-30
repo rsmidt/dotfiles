@@ -1,2 +1,12 @@
 [dotfiles]
 "~/Library/Application Support/com.mitchellh.ghostty/config.ghostty" = "hosts/mac/ghostty/config.ghostty"
+
+[bootstrap.settings.macos.dock]
+autohide = true
+
+# Disable the "Pin Dock" shortcut.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["52", "enabled"]
+value = false
