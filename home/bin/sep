@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Taken from https://gist.githubusercontent.com/janhicken/5f7a197501d4af551761ec29da0736a4/raw/9c8b6af36ac2e7e0e720a6927c4aa4ab595c719c/sep.sh
+set -o errexit
+set -o nounset
+
+print_usage() {
+  printf 'Usage: %s [-p PREFIX] [-w WIDTH] [WORDS...]\n' "$(basename "$0")" >&2
+}
+
+width=80
+prefix=''
+
+#               .- causes opt to be set to ':' in case an opt arg is missing
+#              / .- help (no arg)
+#              |/ .- width w/ arg
+#              ||/| .- prefix w/ arg
+#              ||||/
+while getopts ':hw:p:' opt; do
+  case "$opt" in
+    h)
+      print_usage
+      exit
+      ;;
+    p)
+      prefix="$OPTARG"
+      ;;
+    w)
+      if [[ "$OPTARG" =~ ^[[:digit:]]+$ ]]; then
+        width="$OPTARG"
+      else
+        printf 'Width must be a natural number.\n' >&2
+        exit 1
+      fi
+      ;;
+    :)
+      printf 'Option -%s requires an argument.\n' "$OPTARG" >&2
+      print_usage
+      exit 1
+      ;;
+    \?)
+      printf 'Invalid option: -%s\n' "$OPTARG" >&2
+      print_usage
+      exit 1
+  esac
+done
+shift $((OPTIND - 1))
+
+heading="$*"
+len="${#heading}"
+prefix_len="${#prefix}"
+horiz=$((width - prefix_len - 2))
+
+if (( prefix_len > width )); then
+  printf 'Error: Prefix is too long.\n' >&2
+  exit 1
+elif (( len > horiz )); then
+  printf 'Error: Text is too long.\n' >&2
+  exit 1
+fi
+
+# Upper line
+printf '%s╔' "$prefix"
+printf '═%.0s' $(seq $horiz)
+printf '╗\n'
+
+# Mid line
+right=$(((horiz - len + 1) / 2))
+left=$(((horiz - len) / 2 + len))
+printf "%s║%${left}s%${right}s║\n" "$prefix" "${heading}" ''
+
+# Lower line
+printf '%s╚' "$prefix"
+printf '═%.0s' $(seq $horiz)
+printf '╝\n'
