@@ -9,7 +9,10 @@ dotfiles = "{{ config_root }}"
 gitleaks = "latest"
 
 [shell_alias]
-s='ghostty +ssh --'
+s = 'ghostty +ssh --'
+
+[env]
+SBX_NO_TELEMETRY = "1"
 
 [bootstrap.hooks.post-dotfiles]
 run = "git -C {{ config_root }} config core.hooksPath .githooks && git -C {{ config_root }} config user.email ruben@rsmidt.dev"
