@@ -1,10 +1,5 @@
 input {
     keyboard {
-        xkb {
-            layout "us"
-            options "compose:ralt"
-        }
-
         // Was per-device for the ErgoDox EZ under Hyprland (35/300);
         // niri has no per-device keyboard settings, so it is global now.
         repeat-delay 300

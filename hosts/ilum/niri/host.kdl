@@ -1,8 +1,6 @@
 input {
     keyboard {
         xkb {
-            layout "us"
-            variant "mac"
             options "caps:escape"
         }
     }
