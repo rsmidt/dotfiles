@@ -34,6 +34,8 @@ run = "git -C {{ config_root }} config core.hooksPath .githooks && git -C {{ con
 
 "~/.config/starship.toml" = "home/starship.toml"
 
+"~/.config/sofka/config.toml" = "home/sofka/config.toml"
+
 "~/.config/kitty/kitty.conf" = "home/kitty/kitty.conf"
 "~/.config/kitty/linux.conf" = "home/kitty/linux.conf"
 "~/.config/kitty/macos.conf" = "home/kitty/macos.conf"
