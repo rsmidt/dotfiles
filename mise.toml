@@ -41,6 +41,7 @@ run = "git -C {{ config_root }} config core.hooksPath .githooks && git -C {{ con
 "~/.config/kitty/macos.conf" = "home/kitty/macos.conf"
 
 "~/.config/mise/conf.d/dotfiles.toml" = "home/mise/shared.toml"
+"~/.config/mise/tasks/mr" = "home/mise/tasks/mr"
 
 "~/.tmux.conf" = "home/tmux/tmux.conf"
 

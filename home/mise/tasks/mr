@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#MISE description="Create a GitLab MR with commit subjects as a Markdown list"
+#MISE dir="{{cwd}}"
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: mise run mr [source_branch] [target_branch] [title] [-- [options] [glab_flags...]]
+
+Options:
+  -t, --title <title>  MR title (default: "Merge <source> into <target>")
+  -h, --help           Show this help
+EOF
+}
+
+positional=()
+extra_args=()
+title=""
+parsing_positionals=true
+
+while (( $# > 0 )); do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --)
+      parsing_positionals=false
+      shift
+      ;;
+    -t|--title)
+      if (( $# < 2 )); then
+        echo "Error: $1 requires a value." >&2
+        exit 1
+      fi
+      parsing_positionals=false
+      title="$2"
+      shift 2
+      ;;
+    --title=*)
+      parsing_positionals=false
+      title="${1#--title=}"
+      shift
+      ;;
+    -*)
+      parsing_positionals=false
+      extra_args+=("$1")
+      shift
+      ;;
+    *)
+      if [[ "$parsing_positionals" == true ]]; then
+        positional+=("$1")
+      else
+        extra_args+=("$1")
+      fi
+      shift
+      ;;
+  esac
+done
+
+if (( ${#positional[@]} > 3 )); then
+  echo "Error: expected at most 3 positional arguments (source, target, title), got ${#positional[@]}." >&2
+  usage >&2
+  exit 1
+fi
+
+source_branch="${positional[0]:-$(git branch --show-current)}"
+default_target="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || echo "main")"
+target_branch="${positional[1]:-$default_target}"
+title="${title:-${positional[2]:-Merge ${source_branch} into ${target_branch}}}"
+
+if [[ "$source_branch" == "$target_branch" ]]; then
+  echo "Error: source and target branches are both '$source_branch'." >&2
+  exit 1
+fi
+
+commits="$(git log --reverse "${target_branch}..${source_branch}" --pretty=format:'- %s')"
+
+if [[ -z "$commits" ]]; then
+  echo "Error: no new commits found in '${source_branch}' relative to '${target_branch}'." >&2
+  exit 1
+fi
+
+glab mr create \
+  --source-branch "$source_branch" \
+  --target-branch "$target_branch" \
+  --title "$title" \
+  --description "$commits" \
+  "${extra_args[@]}"
