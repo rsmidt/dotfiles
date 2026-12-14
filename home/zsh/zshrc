@@ -20,7 +20,7 @@ else
     ZSH_THEME="robbyrussell"
 fi
 
-plugins=(git docker kitty zsh-autosuggestions fast-syntax-highlighting zoxide bazel)
+plugins=(git docker kitty zsh-autosuggestions fast-syntax-highlighting zoxide bazel direnv)
 
 source $ZSH/oh-my-zsh.sh
 
